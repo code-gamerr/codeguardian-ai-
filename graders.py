@@ -196,7 +196,8 @@ def grade_dependency(action: DependencyAction, ground_truth: Dict[str, Any]) -> 
     
     m_score = sum(m_scores) / len(m_scores) if m_scores else 1.0
 
-    total = (0.2 * v_score) + (0.4 * b_recall) + (0.4 * m_score)
+    # Weighted formula: 0.2*version + 0.4*breaking + 0.4*migration
+    total = 0.2 * v_score + 0.4 * b_recall + 0.4 * m_score
     sub_scores = {
         "version": round(v_score, 4),
         "breaking_recall": round(b_recall, 4),

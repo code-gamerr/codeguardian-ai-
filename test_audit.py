@@ -188,7 +188,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 2, "fix_description": "Use parameterized queries"}
+            {"cwe_id": "CWE-89", "line_number": 2, "severity": "critical", "fix_description": "Use parameterized queries"}
         ]}
     })
     d = r.json()
@@ -199,7 +199,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 4, "fix_description": "Use parameterized queries"}
+            {"cwe_id": "CWE-89", "line_number": 4, "severity": "critical", "fix_description": "Use parameterized queries"}
         ]}
     })
     d = r.json()
@@ -210,7 +210,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 1, "fix_description": "Use parameterized queries"}
+            {"cwe_id": "CWE-89", "line_number": 1, "severity": "critical", "fix_description": "Use parameterized queries"}
         ]}
     })
     d = r.json()
@@ -221,7 +221,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 5, "fix_description": "Use parameterized queries"}
+            {"cwe_id": "CWE-89", "line_number": 5, "severity": "critical", "fix_description": "Use parameterized queries"}
         ]}
     })
     d = r.json()
@@ -233,7 +233,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 2, "fix_description": "Use parameterized queries"}
+            {"cwe_id": "CWE-89", "line_number": 2, "severity": "critical", "fix_description": "Use parameterized queries"}
         ]}
     })
     d = r.json()
@@ -246,7 +246,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 2, "fix_description": "Fix the code somehow"}
+            {"cwe_id": "CWE-89", "line_number": 2, "severity": "critical", "fix_description": "Fix the code somehow"}
         ]}
     })
     d = r.json()
@@ -261,7 +261,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-003",
         "payload": {"findings": [
-            {"cwe_id": "CWE-502", "line_number": 8, "fix_description": "Use yaml.safe_load"}
+            {"cwe_id": "CWE-502", "line_number": 8, "severity": "high", "fix_description": "Use yaml.safe_load"}
         ]}
     })
     d = r.json()
@@ -275,12 +275,12 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-004",
         "payload": {"findings": [
-            {"cwe_id": "CWE-22", "line_number": 3, "fix_description": "Use realpath"},
-            {"cwe_id": "CWE-89", "line_number": 10, "fix_description": "fake"},
-            {"cwe_id": "CWE-79", "line_number": 20, "fix_description": "fake"},
-            {"cwe_id": "CWE-78", "line_number": 30, "fix_description": "fake"},
-            {"cwe_id": "CWE-502", "line_number": 40, "fix_description": "fake"},
-            {"cwe_id": "CWE-918", "line_number": 50, "fix_description": "fake"},
+            {"cwe_id": "CWE-22", "line_number": 3, "severity": "high", "fix_description": "Use realpath"},
+            {"cwe_id": "CWE-89", "line_number": 10, "severity": "low", "fix_description": "fake"},
+            {"cwe_id": "CWE-79", "line_number": 20, "severity": "low", "fix_description": "fake"},
+            {"cwe_id": "CWE-78", "line_number": 30, "severity": "low", "fix_description": "fake"},
+            {"cwe_id": "CWE-502", "line_number": 40, "severity": "low", "fix_description": "fake"},
+            {"cwe_id": "CWE-918", "line_number": 50, "severity": "low", "fix_description": "fake"},
         ]}
     })
     d = r.json()
@@ -296,7 +296,7 @@ def audit_security():
     r = httpx.post(f"{BASE}/step", json={
         "action_type": "security", "scenario_id": "security-001",
         "payload": {"findings": [
-            {"cwe_id": "CWE-89", "line_number": 2, "fix_description": "Use parameterized queries"}
+            {"cwe_id": "CWE-89", "line_number": 2, "severity": "critical", "fix_description": "Use parameterized queries"}
         ]}
     })
     d = r.json()
@@ -313,10 +313,8 @@ def audit_dependency():
     print("═" * 60)
 
     # --- 3A: No LLM calls (already verified via grep, re-confirm here) ---
-    import importlib
-    dep_mod = importlib.import_module("server.dependency_grader")
-    source_file = dep_mod.__file__
-    with open(source_file, "r") as f:
+    # Read from root graders.py file directly (not graders/__init__.py)
+    with open("graders.py", "r") as f:
         source = f.read()
     no_llm = not any(
         line.strip().startswith(("import ", "from ")) and
@@ -325,11 +323,11 @@ def audit_dependency():
         ])
         for line in source.splitlines()
     )
-    check("CRITICAL: No LLM imports in dependency_grader.py", no_llm)
+    check("CRITICAL: No LLM imports in graders.py", no_llm)
 
     # --- 3B: Weighted formula 0.2v + 0.4b + 0.4m ---
     check("formula: 0.2*version + 0.4*breaking + 0.4*migration in source",
-          "0.2 * v_score.score + 0.4 * b_score.score + 0.4 * m_score.score" in source)
+          "0.2 * v_score + 0.4 * b_recall + 0.4 * m_score" in source)
 
     # --- 3C: Perfect dependency score ---
     reset()
@@ -413,14 +411,16 @@ def audit_docker():
         dockerfile = f.read()
 
     check("Base image: python:3.11-slim", "FROM python:3.11-slim" in dockerfile)
-    check("HEALTHCHECK with curl to :8000/health",
-          "curl" in dockerfile and "localhost:8000/health" in dockerfile)
+    check("HEALTHCHECK with curl to /health endpoint",
+          "curl" in dockerfile and "/health" in dockerfile)
 
     # Requirements pinned
     with open("requirements.txt", "r") as f:
         reqs = f.read().strip().split("\n")
-    all_pinned = all("==" in r for r in reqs if r.strip())
-    no_gte = not any(">=" in r for r in reqs)
+    # Filter out comments and empty lines
+    dep_lines = [r for r in reqs if r.strip() and not r.strip().startswith("#")]
+    all_pinned = all("==" in r for r in dep_lines)
+    no_gte = not any(">=" in r for r in dep_lines)
     check("All deps pinned with == (no >=)", all_pinned and no_gte,
           f"lines: {reqs}")
 

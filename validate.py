@@ -53,6 +53,7 @@ def run():
             "findings": [{
                 "cwe_id": "CWE-89",
                 "line_number": 2,
+                "severity": "critical",
                 "fix_description": "Use parameterized queries with bound parameters"
             }]
         }
@@ -67,8 +68,8 @@ def run():
         "scenario_id": "security-002",
         "payload": {
             "findings": [
-                {"cwe_id": "CWE-79", "line_number": 2, "fix_description": "Sanitize output with bleach"},
-                {"cwe_id": "CWE-502", "line_number": 99, "fix_description": "Not a real vuln"}
+                {"cwe_id": "CWE-79", "line_number": 2, "severity": "high", "fix_description": "Sanitize output with bleach"},
+                {"cwe_id": "CWE-502", "line_number": 99, "severity": "low", "fix_description": "Not a real vuln"}
             ]
         }
     })
